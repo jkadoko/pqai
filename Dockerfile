@@ -1,8 +1,20 @@
-FROM python:3.7-slim
-ADD requirements.txt /app/requirements.txt
-RUN apt-get update && apt-get install gcc g++ -y
-RUN apt-get install libgl1-mesa-glx libglib2.0-0 libsm6 libxrender1 libxext6 -y
-RUN pip3 install -r /app/requirements.txt
+FROM python:3.10-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc g++ build-essential \
+    libgl1 libglib2.0-0 libsm6 libxrender1 libxext6 \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
-COPY . .
-CMD [ "python3", "server.py"]
+
+COPY requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu && \
+    pip install --no-cache-dir -r /app/requirements.txt
+
+COPY . /app
+
+EXPOSE 8501 8002
+
+CMD ["python3", "server.py"]

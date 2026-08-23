@@ -1,14 +1,19 @@
-
 # Files for writing throwaway code
 /rough.py
 /tmp*
 /tests/test_tmp.py
 
+# Python & Virtual Environments
 *.pyc
-__pycache__
+__pycache__/
+.venv/
+venv/
+env/
 /build/
+/dist/
+*.egg-info/
 
-# Folders containing heavy files
+# Folders containing heavy model files and vector indexes
 /models/*
 /indexes/*
 /datalab/*
@@ -16,13 +21,27 @@ __pycache__
 !indexes/README.md
 !models/README.md
 
-/tokens.txt
+# Archives & database dumps
+*.tar.gz
+*.zip
+*.bson
+*.jsonl
 
+# Secrets, tokens & environment configuration
+/tokens.txt
 /.tmuxinator.yml
 /.env
 
+# Custom plugins & editor files
 /plugins/custom/
-/.vscode
+/.vscode/
+/.idea/
 
+# Runtime logs, scratch & user outputs
 /*.log.*
 /*.log
+/scratch/
+/output/
+
+# User local custom scripts
+/local-scripts/

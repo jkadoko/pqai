@@ -14,8 +14,19 @@ from pathlib import Path
 import json
 import re
 import numpy as np
-from keras.models import model_from_json
-from keras_bert import get_custom_objects, Tokenizer
+try:
+    from keras.models import model_from_json
+except Exception:
+    try:
+        from tensorflow.keras.models import model_from_json
+    except Exception:
+        model_from_json = None
+
+try:
+    from keras_bert import get_custom_objects, Tokenizer
+except Exception:
+    get_custom_objects = None
+    Tokenizer = None
 
 BASE_DIR = str(Path(__file__).parent.parent.resolve())
 MODELS_DIR = f"{BASE_DIR}/models"

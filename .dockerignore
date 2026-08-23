@@ -9,3 +9,8 @@ user-ratings.tsv
 /indexes
 /models
 /__pycache__
+.venv
+*.zip
+*.tar.gz
+*.bson
+scratch/

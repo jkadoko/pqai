@@ -178,11 +178,11 @@ class SearchRequest(APIRequest):
 
         if "before" in self._data and re.match(r"\d{4}", self._data['before']):
             year = int(self._data['before'][:4])
-            index_ids = [idx for idx in index_ids if int(idx.split(".")[0]) <= year]
+            index_ids = [idx for idx in index_ids if not idx.split(".")[0].isdigit() or int(idx.split(".")[0]) <= year]
 
         if "after" in self._data and re.match(r"^\d{4}", self._data['after']):
             year = int(self._data['after'][:4])
-            index_ids = [idx for idx in index_ids if int(idx.split(".")[0]) >= year]
+            index_ids = [idx for idx in index_ids if not idx.split(".")[0].isdigit() or int(idx.split(".")[0]) >= year]
 
         return index_ids
 

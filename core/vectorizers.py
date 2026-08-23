@@ -38,7 +38,9 @@ class SentBERTVectorizer:
             self._model = None # Lazy loads
 
         def load (self):
-            self._model = SentenceTransformer(self._model_path)
+            from config import config
+            device = 'cpu' if config.gpu_disabled else None
+            self._model = SentenceTransformer(self._model_path, device=device)
 
         def embed (self, text):
             self._load_if_needed()

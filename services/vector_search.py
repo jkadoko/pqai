@@ -70,9 +70,11 @@ def search_index(t):
 
 
 def concurrent_search(qvec, n, type=None):
-    idxs = cache['indexes'].keys()
-    if type in ['patent', 'npl']:
-        idxs = [idx for idx in idxs if type in idx]
+    idxs = list(cache['indexes'].keys())
+    if type == 'npl':
+        idxs = [idx for idx in idxs if 'npl' in idx]
+    elif type == 'patent':
+        idxs = [idx for idx in idxs if 'npl' not in idx]
     args = [(idx, qvec, n) for idx in idxs]
 
     with ThreadPoolExecutor(max_workers=4) as executor:
@@ -123,7 +125,7 @@ def start():
         return
 
     print("Starting vector search service...")
-    cmd = ["uvicorn", "services.vector_search:app", "--port", str(PORT)]
+    cmd = [sys.executable, "-m", "uvicorn", "services.vector_search:app", "--port", str(PORT)]
     process = subprocess.Popen(cmd, preexec_fn=os.setpgrp)
     time.sleep(2)
 

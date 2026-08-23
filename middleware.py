@@ -38,7 +38,7 @@ if MONGO_USER and MONGO_PASSWORD:
 else:
     MONGO_URI = f"mongodb://{MONGO_HOST}:{MONGO_PORT}"
 
-MONGO_CLIENT = MongoClient(MONGO_URI)
+MONGO_CLIENT = MongoClient(MONGO_URI, serverSelectionTimeoutMS=2000)
 TOKENS_COLL = MONGO_CLIENT["pqai"]["users"]
 USAGE_COLL = MONGO_CLIENT["pqai"]["usage"]
 

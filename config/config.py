@@ -34,8 +34,9 @@ if not smart_index_selection_active:
     print('WARNING: Index selection is inactive. Search may be slow.')
 
 reranker_active = bool(int(os.environ['USE_RERANKER']))
-gpu_disabled = bool(int(os.environ['DISABLE_GPU']))
+gpu_disabled = bool(int(os.environ.get('DISABLE_GPU', '1')))
 if gpu_disabled:
+    os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
     print('Application has been configured to run without GPU.')
 else:
     print('Application will use GPU if available.')

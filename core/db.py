@@ -57,7 +57,7 @@ def get_patent_data(pn, only_bib=False):
         return get_patent_data_from_s3(pn)
     if MAIN_PQAI_SERVER_API:
         return get_patent_data_from_api(pn)
-    return None
+    return get_patent_data_from_mongo_db(pn)
 
 def get_patent_data_from_mongo_db(pn):
     """Retrieve patent's bibliography from Mongo DB"""

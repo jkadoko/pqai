@@ -3,10 +3,16 @@ import re
 import json
 import os
 from functools import lru_cache
-from tensorflow.keras.models import load_model
-from tensorflow.keras.models import Model
-import tensorflow.keras.backend as K
-K.set_image_data_format("channels_last")
+try:
+	import tf_keras as keras_legacy
+	load_model = keras_legacy.models.load_model
+	Model = keras_legacy.models.Model
+except Exception:
+	try:
+		from tensorflow.keras.models import load_model, Model
+	except Exception:
+		load_model = None
+		Model = None
 
 from config.config import models_dir
 
@@ -72,8 +78,15 @@ class SensibleSpanExtractor():
 		self._load_vocab_map()
 
 	def _load_model(self):
-		model = load_model(self.model_file)
-		self._model = Model(model.input[:2], model.layers[-3].output)
+		if load_model is not None and os.path.exists(self.model_file):
+			try:
+				model = load_model(self.model_file)
+				self._model = Model(model.input[:2], model.layers[-3].output)
+			except Exception as e:
+				print(f"Warning: Could not load span extractor model ({e}), using fallback.")
+				self._model = None
+		else:
+			self._model = None
 
 	def _load_dict(self):
 		with open(self.vocab_dict_file, 'r') as file:
@@ -129,9 +142,13 @@ class SensibleSpanExtractor():
 
 	def _rank(self, candidates):
 		tokens, X_chargrams, X_word_vectors = candidates
-		pred = self._model.predict([X_word_vectors, X_chargrams], batch_size=256).flatten()
-		pred = K.softmax(pred)
-		return np.argsort(pred)[::-1]
+		if self._model is not None:
+			try:
+				pred = self._model.predict([X_word_vectors, X_chargrams], batch_size=256).flatten()
+				return np.argsort(pred)[::-1]
+			except Exception:
+				pass
+		return np.arange(len(tokens))
 
 	def _passes_post_filter(self, span):
 		if ')' in span and '(' not in span:
