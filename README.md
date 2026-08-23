@@ -15,31 +15,32 @@ The engine combines neural text embeddings ([`SentenceTransformers`](https://www
 
 ```mermaid
 flowchart TD
-    subgraph Client["Client Applications / Scripts"]
+    subgraph Client["Client Applications & Scripts"]
         WebBrowser["Web Browser / HTTP Client"]
-        AnalysisScript["`local-scripts/analyze_gi_suturing_patents.py`"]
+        AnalysisScript["Analysis Scripts (local-scripts/)"]
     end
 
     subgraph DockerCompose["Docker Compose Stack"]
-        subgraph MongoService["MongoDB Service (`pqai-mongo`)"]
-            BibDB[("`bibliography` collection")]
-            NplDB[("`npl` collection")]
+        subgraph MongoService["MongoDB Service (pqai-mongo:27017)"]
+            BibDB[("bibliography collection")]
+            NplDB[("npl collection")]
         end
 
-        subgraph SearchService["PQAI Search Server (`pqai-server`)"]
+        subgraph SearchService["PQAI Search Server (pqai-server:8501)"]
             FastAPI["FastAPI REST Server (Port 8501)"]
             VecService["Vector Search Service (Port 8002)"]
-            SBERT["SBERT Vectorizer (`pqai-vectorizer-v3`)"]
+            SBERT["SBERT Vectorizer (pqai-vectorizer-v3)"]
             PriorArt["102 Anticipation & 103 Obviousness Engine"]
         end
 
-        FastAPI <-->|IPC| VecService
-        FastAPI -->|Queries| MongoService
-        SearchService --- ModelsVol[("`models/` (Embeddings & Weights)")]
-        SearchService --- IndexesVol[("`indexes/` (FAISS / USearch)")]
+        FastAPI -->|"IPC (Port 8002)"| VecService
+        VecService -->|"Vector Results"| FastAPI
+        FastAPI -->|"Patent Metadata"| MongoService
+        SearchService --- ModelsVol[("models/ Volume")]
+        SearchService --- IndexesVol[("indexes/ Volume")]
     end
 
-    Client -->|REST API Requests `http://localhost:8501`| FastAPI
+    Client -->|"HTTP Requests (Port 8501)"| FastAPI
 ```
 
 ---
